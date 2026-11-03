@@ -1,12 +1,13 @@
 # Sales Target (www.objetivosbas.com)
 
 Laravel 11 + Inertia/Vue. MariaDB; Redis para caché y cola; sesiones en MariaDB.
-**Este directorio es producción.** No hay entorno local: todo cambio impacta en el sitio real.
 Responder siempre en español.
 
-## Reglas del servidor
+## Reglas del servidor de producción
+Aplican solo cuando el proyecto está en `/home/objetivosbas/htdocs/sales-target`, en el servidor de producción. Ahí todo cambio impacta en el sitio real. En un entorno local, estas reglas no aplican.
+
 - Hay 3,8 GB de RAM compartidos con otros sitios. Correr **un solo proceso pesado a la vez**, con `memory_limit` de 512M como máximo. Nunca correr en paralelo composer, npm o importaciones. Antes de algo pesado, mirar `free -m`.
-- **Nunca correr `php artisan test`**: apunta a la base de producción.
+- **Nunca correr `php artisan test` en producción**: apunta a la base real.
 - PHP: la consola usa `/usr/bin/php` (8.2) y la web usa FPM 8.3. Las dos versiones las actualiza CloudPanel.
 - Los archivos del repo pertenecen a root. `storage/app/temp` tiene que ser de `objetivosbas`, porque el cron corre con ese usuario.
 - La configuración está cacheada: después de cambiar `.env` o `config/`, correr `php artisan optimize`.

@@ -72,6 +72,7 @@ Route::middleware('auth')->group(function () {
         Route::get('doors', [EquivalenceDoorsController::class, 'index'])->name('doors.index');
         Route::get('doors/create', [EquivalenceDoorsController::class, 'create'])->name('doors.create');
         Route::post('doors', [EquivalenceDoorsController::class, 'store'])->name('doors.store');
+        Route::post('doors/sync', [EquivalenceDoorsController::class, 'sync'])->name('doors.sync');
         Route::get('doors/{equivalenceDoors}/edit', [EquivalenceDoorsController::class, 'edit'])->name('doors.edit');
         Route::put('doors/{equivalenceDoors}', [EquivalenceDoorsController::class, 'update'])->name('doors.update');
         Route::delete('doors/{equivalenceDoors}', [EquivalenceDoorsController::class, 'destroy'])->name('doors.destroy');

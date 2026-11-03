@@ -6,8 +6,23 @@
           <p class="mt-2 text-sm text-gray-700">
             Listado de equivalencias de puertas de comercial.
           </p>
+          <p class="mt-1 text-sm text-gray-500">
+            <template v-if="syncStatus.running">Actualizando datos desde el Drive...</template>
+            <template v-else-if="syncStatus.lastImportedAt">Datos del Drive actualizados el {{ syncStatus.lastImportedAt }}.</template>
+          </p>
+          <p v-if="syncStatus.failedAt && !syncStatus.running" class="mt-1 text-sm text-red-600">
+            La actualización del {{ syncStatus.failedAt }} falló. Los datos anteriores no se modificaron.
+          </p>
         </div>
-        <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+        <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex sm:flex-none sm:space-x-3">
+          <button
+            type="button"
+            :disabled="syncStatus.running"
+            @click="confirmSync"
+            class="mb-2 block w-full rounded-md bg-white px-3 py-2 text-center text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:mb-0 sm:w-auto"
+          >
+            {{ syncStatus.running ? "Actualizando..." : "Actualizar datos del Drive" }}
+          </button>
           <Link
             :href="route('doors.create')"
             class="block rounded-md bg-indigo-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
@@ -102,11 +117,34 @@
   <script setup>
   import { Link, router } from "@inertiajs/vue3";
   import { PencilIcon, TrashIcon } from "@heroicons/vue/24/solid";
-  import { ref, computed } from "vue";
+  import { ref, computed, watch, onBeforeUnmount } from "vue";
 
   const props = defineProps({
     doors: Object,
+    syncStatus: Object,
   });
+
+  // Mientras se actualiza, se consulta el estado sin recargar el resto de la pagina
+  let syncPolling = null;
+
+  watch(
+    () => props.syncStatus.running,
+    (running) => {
+      clearInterval(syncPolling);
+      if (running) {
+        syncPolling = setInterval(() => router.reload({ only: ["syncStatus"] }), 5000);
+      }
+    },
+    { immediate: true }
+  );
+
+  onBeforeUnmount(() => clearInterval(syncPolling));
+
+  function confirmSync() {
+    if (confirm("¿Actualizar los datos desde el Drive? Los objetivos ya creados no cambian.")) {
+      router.post(route("doors.sync"), {}, { preserveScroll: true });
+    }
+  }
 
   const search = ref("");
 

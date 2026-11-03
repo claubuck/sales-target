@@ -6,7 +6,10 @@ use App\Models\CommercialRaw;
 use App\Models\EquivalenceDoors;
 use App\Http\Requests\StoreEquivalenceDoorsRequest;
 use App\Http\Requests\UpdateEquivalenceDoorsRequest;
+use App\Jobs\SyncCommercialFromDrive;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class EquivalenceDoorsController extends Controller
 {
@@ -19,7 +22,32 @@ class EquivalenceDoorsController extends Controller
 
         return inertia('EquivalenceDoors/Index', [
             'equivalenceDoors' => $equivalenceDoors,
+            'syncStatus' => fn () => [
+                'running' => Cache::has(SyncCommercialFromDrive::RUNNING_KEY),
+                'failedAt' => $this->formatSyncDate(Cache::get(SyncCommercialFromDrive::FAILED_AT_KEY)),
+                'lastImportedAt' => $this->formatSyncDate(CommercialRaw::max('imported_at')),
+            ],
         ]);
+    }
+
+    /**
+     * Update commercial_raw from the Drive file. Objectives already created are not affected.
+     */
+    public function sync(): RedirectResponse
+    {
+        if (! Cache::add(SyncCommercialFromDrive::RUNNING_KEY, true, SyncCommercialFromDrive::RUNNING_TTL)) {
+            return redirect()->route('doors.index')->with('error', 'Ya hay una actualización en curso.');
+        }
+
+        Cache::forget(SyncCommercialFromDrive::FAILED_AT_KEY);
+        SyncCommercialFromDrive::dispatch();
+
+        return redirect()->route('doors.index')->with('success', 'Actualización iniciada. Tarda unos 2 minutos.');
+    }
+
+    private function formatSyncDate(?string $date): ?string
+    {
+        return $date ? Carbon::parse($date)->timezone('America/Argentina/Buenos_Aires')->format('d/m/Y H:i') : null;
     }
 
     /**

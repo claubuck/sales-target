@@ -6,6 +6,7 @@ use App\Imports\CommercialRawImport;
 use App\Models\CommercialRaw;
 use App\Services\GoogleDriveService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -27,6 +28,13 @@ class SyncCommercialFromDriveCommand extends Command
         $credentialsPath = config('services.google_drive.credentials');
         if (! is_file($credentialsPath)) {
             $this->error('Google Drive credentials file not found: ' . $credentialsPath);
+            return self::FAILURE;
+        }
+
+        // El boton de Puertas, el cron y la consola no pueden importar al mismo tiempo
+        $lock = Cache::lock('commercial-sync', 900);
+        if (! $lock->get()) {
+            $this->error('Another commercial sync is already running.');
             return self::FAILURE;
         }
 
@@ -79,6 +87,8 @@ class SyncCommercialFromDriveCommand extends Command
                 @unlink($tempPath);
                 $this->line('Temporary file removed.');
             }
+
+            $lock->release();
         }
     }
 }
