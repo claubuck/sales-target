@@ -256,7 +256,27 @@
                     <td
                       class="whitespace-nowrap px-2 py-2 text-sm text-gray-500"
                     >
-                      $ {{ Number(selloutdata.price).toLocaleString() }}
+                      <a
+                        href="#"
+                        @click.prevent="openEditPriceModal(selloutdata)"
+                        :title="
+                          selloutdata.price_manual
+                            ? 'Facturación cargada a mano'
+                            : 'Editar facturación'
+                        "
+                        :class="
+                          selloutdata.price_manual
+                            ? 'text-gray-900 font-bold'
+                            : 'text-indigo-600 hover:underline'
+                        "
+                      >
+                        $ {{ Number(selloutdata.price).toLocaleString() }}
+                      </a>
+                      <span
+                        v-if="selloutdata.price_manual"
+                        class="ml-1 text-xs text-amber-700"
+                        >(manual)</span
+                      >
                     </td>
                   </tr>
                 </template>
@@ -284,6 +304,15 @@
     :id="selectedSelloutId"
     :quantity="selectedSelloutQuantity"
   />
+
+  <EditPriceModal
+    :show="showEditPriceModal"
+    @close="showEditPriceModal = false"
+    :id="selectedPriceRow?.id"
+    :price="selectedPriceRow?.price"
+    :manual="selectedPriceRow?.price_manual ?? false"
+    :point-of-sale="selectedPriceRow?.point_of_sale"
+  />
 </template>
 
   
@@ -291,6 +320,7 @@
 import { computed, ref, watch } from "vue";
 import PercentageChangeModal from "./PercentageChangeModal.vue";
 import EditQuantityModal from "./EditQuantityModal.vue";
+import EditPriceModal from "./EditPriceModal.vue";
 import dayjs from "dayjs";
 import "dayjs/locale/es";
 dayjs.locale("es");
@@ -307,6 +337,8 @@ const activeBrand = ref(props.brand);
 const showEditQuantityModal = ref(false);
 const selectedSelloutId = ref(null);
 const selectedSelloutQuantity = ref(null);
+const showEditPriceModal = ref(false);
+const selectedPriceRow = ref(null);
 
 // Agrupar datos y calcular subtotales
 const groupedData = computed(() => {
@@ -333,6 +365,7 @@ const groupedData = computed(() => {
         quantity_secondary: 0,
         quantity_with_percentage: 0,
         price: 0,
+        price_manual: false,
         id: data.id,
       };
     }
@@ -346,6 +379,9 @@ const groupedData = computed(() => {
     }
     if (data.quantity_with_percentage) {
       groups[data.client].items[key].quantity_with_percentage = Number(data.quantity_with_percentage);
+    }
+    if (data.price_manual) {
+      groups[data.client].items[key].price_manual = true;
     }
     if (data.price) {
       const priceValue = parseFloat(data.price.toString().replace(/[$,]/g, ""));
@@ -448,6 +484,17 @@ const openEditQuantityModal = (id, quantity) => {
   selectedSelloutId.value = id;
   selectedSelloutQuantity.value = quantity;
   showEditQuantityModal.value = true;
+};
+
+// Función para abrir el modal de edición de facturación
+const openEditPriceModal = (row) => {
+  selectedPriceRow.value = {
+    id: row.id,
+    price: Number(row.price) || 0,
+    price_manual: !!row.price_manual,
+    point_of_sale: row.point_of_sale,
+  };
+  showEditPriceModal.value = true;
 };
 
 function formatNumberToThousands(num) {

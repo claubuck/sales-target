@@ -19,6 +19,11 @@ class ObjetiveDetail extends Model
         'quantity_with_percentage',
         'percentage',
         'price',
+        'price_manual',
+    ];
+
+    protected $casts = [
+        'price_manual' => 'boolean',
     ];
 
     public function objetive()

@@ -31,7 +31,11 @@ Aplican solo cuando el proyecto está en `/home/objetivosbas/htdocs/sales-target
    - `client_equivalences`: `cliente_comercial` → `cliente_display`. Se usa en `ClientNameTrait`.
    - El acceso se controla con `users.is_superadmin` y el middleware `superadmin`. El usuario superadmin es biwini@biwini.com.
    - No usar `EquivalenceDoorsSeeder`: si la tabla tiene datos, no hace nada.
-5. Las pantallas "Reportes Sell Out" y "Reportes Sell Out Comercial" siguen visibles, pero **ya no afectan a los objetivos**.
+5. **Facturación (`objetive_details.price`)** = `quantity_with_percentage` × precio ponderado. Se calcula en un solo lugar: `DetailPriceService`.
+   - Precio ponderado: el de la puerta para esa marca (`door_weighted_prices`, sección "Precios especiales por puerta" en Precios ponderados); si no hay, el de la marca (`brands.weighted_price`).
+   - Se recalcula al aplicar el porcentaje de la marca, al editar unidades o con `php artisan objetives:recalculate-prices {id}`. Cambiar un precio no actualiza solo los objetivos ya creados.
+   - La facturación de una fila se puede cargar a mano (click en Pesos): queda `price_manual = 1` y ningún recálculo la pisa hasta "Volver al cálculo automático".
+6. Las pantallas "Reportes Sell Out" y "Reportes Sell Out Comercial" siguen visibles, pero **ya no afectan a los objetivos**.
 
 ## Diagnóstico rápido
 - **Una puerta sale en 0**: comparar el nombre exacto de la sucursal en `commercial_raw` con el de `equivalence_doors`. Los nombres cambian con el tiempo; por ejemplo, `UNICENTER GOND` / `UNICENTER GONDOLA`. Se arregla agregando el nombre nuevo a la puerta desde la pantalla Puertas.

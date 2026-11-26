@@ -54,10 +54,14 @@ Route::middleware('auth')->group(function () {
 
     //ObjetiveDetails
     Route::post('/sellout-detail/edit-quantity', [ObjetiveDetailController::class, 'editQuantity'])->name('sellout-detail.edit-quantity');
+    Route::post('/sellout-detail/edit-price', [ObjetiveDetailController::class, 'editPrice'])->name('sellout-detail.edit-price');
 
     //Precio ponderado
     Route::get('/weighted-price', [WeightedPriceController::class, 'index'])->name('weighted-price.index');
     Route::put('/weighted-price/{id}', [WeightedPriceController::class, 'update'])->name('weighted-price.update');
+    Route::post('/weighted-price/doors', [WeightedPriceController::class, 'storeDoor'])->name('weighted-price.doors.store');
+    Route::put('/weighted-price/doors/{doorWeightedPrice}', [WeightedPriceController::class, 'updateDoor'])->name('weighted-price.doors.update');
+    Route::delete('/weighted-price/doors/{doorWeightedPrice}', [WeightedPriceController::class, 'destroyDoor'])->name('weighted-price.doors.destroy');
 
     //Procentaje
     Route::resource('percentage', PercentageController::class);

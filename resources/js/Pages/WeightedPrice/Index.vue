@@ -2,10 +2,12 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import ListPriceComponent from './Partials/ListPriceComponent.vue';
-import { ref } from 'vue';
+import DoorPriceComponent from './Partials/DoorPriceComponent.vue';
 
 const props = defineProps({
     brands: Object,
+    doors: Array,
+    doorPrices: Array,
 });
 
 </script>
@@ -22,6 +24,9 @@ const props = defineProps({
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
                 <div class="bg-white p-4 overflow-hidden shadow-sm sm:rounded-lg">
                     <ListPriceComponent :brands = brands /> 
+                </div>
+                <div class="mt-8 bg-white p-4 overflow-hidden shadow-sm sm:rounded-lg">
+                    <DoorPriceComponent :brands="brands" :doors="doors" :door-prices="doorPrices" />
                 </div>
             </div>
         </div>

@@ -7,6 +7,7 @@ use App\Models\Objetive;
 use App\Models\ObjetiveDetail;
 use App\Models\Percentage;
 use App\Services\CalculateRealPercentageService;
+use App\Services\DetailPriceService;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,8 @@ class DedupeObjetiveDetails extends Command
     protected $description = 'Une filas duplicadas por marca+cliente+PDV y recalcula quantity_with_percentage y price.';
 
     public function __construct(
-        protected CalculateRealPercentageService $calculateRealPercentageService
+        protected CalculateRealPercentageService $calculateRealPercentageService,
+        protected DetailPriceService $detailPriceService
     ) {
         parent::__construct();
     }
@@ -103,7 +105,6 @@ class DedupeObjetiveDetails extends Command
                     return;
                 }
 
-                $brand = $brandsByName->get($brandName);
                 $percentageRecord = $percentagesByBrand->get($brandName);
                 $percentageFactor = ($percentageRecord?->percentage ?? 0) / 100;
 
@@ -114,7 +115,7 @@ class DedupeObjetiveDetails extends Command
                     $brandName,
                     $calculatedQuantity
                 );
-                $detail->price = $detail->quantity_with_percentage * (float) ($brand->weighted_price ?? 0);
+                $this->detailPriceService->apply($detail);
                 $detail->save();
                 $recalculatedRows++;
             });

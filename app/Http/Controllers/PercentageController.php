@@ -10,14 +10,20 @@ use Illuminate\Support\Facades\Log;
 use App\Http\Requests\StorePercentageRequest;
 use App\Http\Requests\UpdatePercentageRequest;
 use App\Services\CalculateRealPercentageService;
+use App\Services\DetailPriceService;
 
 class PercentageController extends Controller
 {
     protected $calculateRealPercentageService;
 
-    public function __construct(CalculateRealPercentageService $calculateRealPercentageService)
-    {
+    protected $detailPriceService;
+
+    public function __construct(
+        CalculateRealPercentageService $calculateRealPercentageService,
+        DetailPriceService $detailPriceService
+    ) {
         $this->calculateRealPercentageService = $calculateRealPercentageService;
+        $this->detailPriceService = $detailPriceService;
     }
 
     /**
@@ -100,17 +106,18 @@ class PercentageController extends Controller
     }
 
     /**
-     * Actualiza los precios de los detalles del objetivo
+     * Actualiza los precios de los detalles del objetivo.
+     * Las filas con facturación manual no se tocan.
      */
 
     public function updatePrices(Objetive $objetive, $brandName)
     {
-        $brand = Brand::where('name', $brandName)->first();
         $objetive->objetiveDetails()
             ->where('brand', $brandName)
-            ->each(function ($detail) use ($brand) {
-                $detail->price = $detail->quantity_with_percentage * $brand->weighted_price;
-                $detail->save();
+            ->each(function ($detail) {
+                if ($this->detailPriceService->apply($detail)) {
+                    $detail->save();
+                }
             });
     }
 
