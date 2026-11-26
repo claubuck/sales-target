@@ -71,3 +71,4 @@ Aplican solo cuando el proyecto está en `/home/objetivosbas/htdocs/sales-target
 - Borrar el usuario "Test User" (`researcher@example.com`).
 - Mover `.env.bak-20261021-172448` a la carpeta de backups y agregar `.env.bak*` al `.gitignore`.
 - Rabanne de Rouge en septiembre 2026: confirmarlo con el origen y, cuando esté corregido, recrear el objetivo #141.
+- Precios ponderados por puerta (26-11-2026): ya están desarrollados, pero quedan ocultos hasta que el cliente apruebe el presupuesto de la implementación. Cuando lo apruebe, habilitarlos con `FEATURE_DOOR_PRICES=true` en `.env` y `php artisan optimize`. Mientras tanto, la facturación de una puerta se corrige con la carga manual.
