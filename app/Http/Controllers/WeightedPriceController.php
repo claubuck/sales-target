@@ -56,8 +56,17 @@ class WeightedPriceController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $brand = Brand::find($id);
-        $brand->update($request->all());
+        $validated = $request->validate([
+            'weighted_price' => ['required', 'numeric', 'min:0', 'max:999999.99'],
+        ], [
+            'weighted_price.required' => 'Ingresá el precio ponderado.',
+            'weighted_price.numeric' => 'El precio ponderado tiene que ser un número.',
+            'weighted_price.min' => 'El precio ponderado no puede ser negativo.',
+            'weighted_price.max' => 'El precio ponderado no puede superar 999.999,99.',
+        ]);
+
+        $brand = Brand::findOrFail($id);
+        $brand->update($validated);
 
         return redirect()->back()->with('success', 'Precio ponderado actualizado correctamente');
     }
