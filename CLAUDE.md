@@ -66,9 +66,6 @@ Aplican solo cuando el proyecto está en `/home/objetivosbas/htdocs/sales-target
 ## Pendientes (al 27-10-2026)
 - Hacer push de `master` a GitHub.
 - Generar una clave nueva para la cuenta de servicio de Google.
-- Actualizar CloudPanel de 2.4.2 a 2.5.4 con `clp-update` (afecta a todos los sitios).
-- Instalar la actualización de seguridad de `libbrotli1`.
 - Borrar el usuario "Test User" (`researcher@example.com`).
 - Mover `.env.bak-20261021-172448` a la carpeta de backups y agregar `.env.bak*` al `.gitignore`.
-- Rabanne de Rouge en septiembre 2026: confirmarlo con el origen y, cuando esté corregido, recrear el objetivo #141.
 - Precios ponderados por puerta (26-11-2026): ya están desarrollados, pero quedan ocultos hasta que el cliente apruebe el presupuesto de la implementación. Cuando lo apruebe, habilitarlos con `FEATURE_DOOR_PRICES=true` en `.env` y `php artisan optimize`. Mientras tanto, la facturación de una puerta se corrige con la carga manual.
