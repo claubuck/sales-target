@@ -74,6 +74,9 @@ class DetailPriceService
         }
 
         $this->doorPrices = [];
+        if (!config('features.door_prices')) {
+            return;
+        }
         foreach (DoorWeightedPrice::all() as $row) {
             $this->doorPrices[$this->doorKey($row->brand, $row->point_of_sale)] = (float) $row->weighted_price;
         }

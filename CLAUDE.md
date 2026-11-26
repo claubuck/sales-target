@@ -33,6 +33,7 @@ Aplican solo cuando el proyecto está en `/home/objetivosbas/htdocs/sales-target
    - No usar `EquivalenceDoorsSeeder`: si la tabla tiene datos, no hace nada.
 5. **Facturación (`objetive_details.price`)** = `quantity_with_percentage` × precio ponderado. Se calcula en un solo lugar: `DetailPriceService`.
    - Precio ponderado: el de la puerta para esa marca (`door_weighted_prices`, sección "Precios especiales por puerta" en Precios ponderados); si no hay, el de la marca (`brands.weighted_price`).
+   - Los precios por puerta están **apagados** (`FEATURE_DOOR_PRICES`, en `config/features.php`) hasta que se apruebe el presupuesto: la sección no se ve, sus rutas dan 404 y el cálculo usa solo el precio de la marca. Para habilitarlo: `FEATURE_DOOR_PRICES=true` en `.env` y `php artisan optimize`.
    - Se recalcula al aplicar el porcentaje de la marca, al editar unidades o con `php artisan objetives:recalculate-prices {id}`. Cambiar un precio no actualiza solo los objetivos ya creados.
    - La facturación de una fila se puede cargar a mano (click en Pesos): queda `price_manual = 1` y ningún recálculo la pisa hasta "Volver al cálculo automático".
 6. Las pantallas "Reportes Sell Out" y "Reportes Sell Out Comercial" siguen visibles, pero **ya no afectan a los objetivos**.

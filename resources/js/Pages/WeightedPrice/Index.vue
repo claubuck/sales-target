@@ -8,6 +8,7 @@ const props = defineProps({
     brands: Object,
     doors: Array,
     doorPrices: Array,
+    doorPricesEnabled: Boolean,
 });
 
 </script>
@@ -25,7 +26,7 @@ const props = defineProps({
                 <div class="bg-white p-4 overflow-hidden shadow-sm sm:rounded-lg">
                     <ListPriceComponent :brands = brands /> 
                 </div>
-                <div class="mt-8 bg-white p-4 overflow-hidden shadow-sm sm:rounded-lg">
+                <div v-if="doorPricesEnabled" class="mt-8 bg-white p-4 overflow-hidden shadow-sm sm:rounded-lg">
                     <DoorPriceComponent :brands="brands" :doors="doors" :door-prices="doorPrices" />
                 </div>
             </div>

@@ -18,6 +18,13 @@ class WeightedPriceController extends Controller
     {
         $brands = Brand::all();
 
+        if (!config('features.door_prices')) {
+            return Inertia::render('WeightedPrice/Index', [
+                'brands' => $brands,
+                'doorPricesEnabled' => false,
+            ]);
+        }
+
         // Puertas disponibles (nombre de la puerta + cadena comercial)
         $doors = EquivalenceDoors::select('sucursal_objetivo_ba as point_of_sale', 'client')
             ->distinct()
@@ -43,6 +50,7 @@ class WeightedPriceController extends Controller
             'brands' => $brands,
             'doors' => $doors,
             'doorPrices' => $doorPrices,
+            'doorPricesEnabled' => true,
         ]);
     }
 
@@ -111,6 +119,8 @@ class WeightedPriceController extends Controller
      */
     public function storeDoor(Request $request)
     {
+        abort_unless(config('features.door_prices'), 404);
+
         $validated = $this->validateDoor($request);
 
         DoorWeightedPrice::create($validated);
@@ -120,6 +130,8 @@ class WeightedPriceController extends Controller
 
     public function updateDoor(Request $request, DoorWeightedPrice $doorWeightedPrice)
     {
+        abort_unless(config('features.door_prices'), 404);
+
         $validated = $this->validateDoor($request, $doorWeightedPrice);
 
         $doorWeightedPrice->update($validated);
@@ -129,6 +141,8 @@ class WeightedPriceController extends Controller
 
     public function destroyDoor(DoorWeightedPrice $doorWeightedPrice)
     {
+        abort_unless(config('features.door_prices'), 404);
+
         $doorWeightedPrice->delete();
 
         return redirect()->back()->with('success', 'Precio por puerta eliminado. Esa puerta vuelve a usar el precio de la marca');
